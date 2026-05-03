@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Val — Fazenda Chapéu</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap');
+:root {
+  --green:#1a7a3c;--green-l:#25a14e;--green-p:#e8f5ed;--green-b:#dcf8c6;
+  --bg:#f0f2f5;--white:#fff;--text:#111b21;--muted:#667781;
+  --border:#e0e3e7;--teal:#008069;--red:#c0392b;--blue:#1a6fa0;--amber:#d4780a;
+  --sidebar:220px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);height:100vh;display:flex;flex-direction:column;overflow:hidden;color:var(--text)}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--green);color:#fff;padding:0 20px;height:52px;display:flex;align-items:center;gap:14px;flex-shrink:0;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.t-logo{font-size:20px;font-weight:600;letter-spacing:-.5px}
+.t-sub{font-size:12px;opacity:.8;flex:1}
+.t-user{display:flex;align-items:center;gap:8px}
+.t-avatar{width:32px;height:32px;border-radius:50%;background:#25a14e;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600}
+.t-name-wrap{font-size:12px}
+.t-name{font-weight:600}
+.t-online{opacity:.75;font-size:11px}
+.config-btn{padding:5px 12px;border:1.5px solid rgba(255,255,255,.5);border-radius:20px;background:transparent;color:#fff;font-size:11.5px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.config-btn:hover{background:rgba(255,255,255,.15)}
+
+/* ── LAYOUT ── */
+.body{display:flex;flex:1;overflow:hidden}
+
+/* ── SIDEBAR ── */
+.sidebar{width:var(--sidebar);background:#fff;border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.nav-section{padding:12px 10px 4px;font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;margin:1px 8px;cursor:pointer;font-size:13px;color:var(--muted);transition:all .12s}
+.nav-item:hover{background:var(--bg);color:var(--text)}
+.nav-item.on{background:var(--green-p);color:var(--green);font-weight:500}
+.nav-icon{font-size:15px;width:20px;text-align:center}
+.nav-badge{margin-left:auto;background:var(--green);color:#fff;font-size:10px;font-weight:600;padding:1px 7px;border-radius:10px}
+.sync-status{margin-top:auto;padding:12px;border-top:1px solid var(--border);font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.sync-dot{width:7px;height:7px;border-radius:50%;background:#ccc;flex-shrink:0}
+.sync-dot.ok{background:#25a14e}
+.sync-dot.err{background:var(--red)}
+
+/* ── MAIN ── */
+.main{flex:1;overflow:hidden;display:flex;flex-direction:column}
+
+/* ── CHAT VIEW ── */
+.chat-view{flex:1;display:flex;overflow:hidden}
+.chat-area{flex:1;display:flex;flex-direction:column;background:#efeae2;background-image:url("data:image/svg+xml,%3Csvg width='40' height='40' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23c8b99a' fill-opacity='0.07'%3E%3Ccircle cx='20' cy='20' r='1.5'/%3E%3C/g%3E%3C/svg%3E")}
+.msgs{flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:4px;scroll-behavior:smooth}
+.msgs::-webkit-scrollbar{width:4px}.msgs::-webkit-scrollbar-thumb{background:#ccc;border-radius:3px}
+.mrow{display:flex;margin:1px 0}
+.mrow.u{justify-content:flex-end}.mrow.v{justify-content:flex-start}
+.bub{max-width:75%;padding:8px 12px 4px;border-radius:8px;font-size:13.5px;line-height:1.5;word-break:break-word}
+.bub.u{background:var(--green-b);color:var(--text);border-top-right-radius:2px}
+.bub.v{background:#fff;color:var(--text);border-top-left-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.btime{font-size:10.5px;color:var(--muted);text-align:right;margin-top:3px}
+.bub.u .btime{color:#6a9f6a}
+.photo-bub{max-width:75%;border-radius:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.photo-bub img{width:100%;display:block;max-height:200px;object-fit:cover;cursor:pointer}
+.photo-cap{background:#fff;padding:6px 10px 4px;font-size:12px;color:var(--muted)}
+.divider{text-align:center;margin:6px 0}.divider span{background:#d9d3c8;padding:3px 10px;border-radius:8px;font-size:11px;color:#777}
+.trow{display:flex}.tinner{display:flex;align-items:center;gap:5px;padding:8px 12px;background:#fff;border-radius:8px;border-top-left-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.tdot{width:7px;height:7px;border-radius:50%;background:#bbb;animation:tb 1.2s infinite}
+.tdot:nth-child(2){animation-delay:.15s}.tdot:nth-child(3){animation-delay:.3s}
+@keyframes tb{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-5px);opacity:1}}
+.nf-card{background:#f4f6f8;border-radius:8px;padding:10px 12px;margin-top:8px;border-left:3px solid var(--green);font-size:12.5px}
+.nf-card.v{border-left-color:var(--red)}
+.nf-ct{font-weight:600;font-size:13px;color:var(--green);margin-bottom:6px}
+.nf-card.v .nf-ct{color:var(--red)}
+.nf-r{display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid #e8eaec}
+.nf-r:last-child{border:none;font-weight:600;margin-top:3px;color:var(--green)}
+.nf-card.v .nf-r:last-child{color:var(--red)}
+.nl{color:var(--muted)}
+
+/* quick replies */
+.qr-wrap{padding:5px 12px 3px;display:flex;gap:6px;flex-wrap:wrap;background:var(--bg)}
+.qr{font-size:11.5px;padding:4px 12px;border:1.5px solid var(--teal);border-radius:14px;background:#fff;color:var(--teal);cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap;transition:all .12s}
+.qr:hover{background:var(--teal);color:#fff}
+
+/* input */
+.input-wrap{padding:8px 12px;background:var(--bg);display:flex;align-items:flex-end;gap:8px;border-top:1px solid var(--border)}
+.txt-inp{flex:1;background:#fff;border-radius:22px;padding:9px 14px;font-size:13.5px;border:none;outline:none;resize:none;font-family:'DM Sans',sans-serif;max-height:100px;min-height:40px;line-height:1.4;color:var(--text)}
+.ibtn{width:40px;height:40px;border-radius:50%;background:var(--bg);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background .15s}
+.ibtn:hover{background:#dde0e4}.sbtn{background:var(--teal)}.sbtn:hover{background:var(--green)}
+#file-inp{display:none}
+
+/* ── FORM SIDE PANEL ── */
+.form-side{width:300px;flex-shrink:0;background:#fff;border-left:1px solid var(--border);overflow-y:auto;padding:16px}
+.form-side::-webkit-scrollbar{width:4px}.form-side::-webkit-scrollbar-thumb{background:#ccc;border-radius:3px}
+.fs-title{font-size:13px;font-weight:600;margin-bottom:14px;color:var(--text)}
+.field{margin-bottom:10px}
+.field label{font-size:11px;color:var(--muted);display:block;margin-bottom:3px;font-weight:500}
+.field input,.field select{width:100%;font-size:12.5px;padding:7px 10px;border-radius:8px;border:1px solid var(--border);font-family:'DM Sans',sans-serif;color:var(--text);background:#fff;outline:none}
+.field input:focus,.field select:focus{border-color:var(--green)}
+.field-row{display:flex;gap:8px}.field-row .field{flex:1}
+.total-box{background:var(--green-p);border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;margin:12px 0}
+.total-lbl{font-size:11px;color:var(--green);font-weight:600}
+.total-val{font-size:18px;font-weight:600;color:var(--green)}
+.btn-launch{width:100%;padding:10px;background:var(--green);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:4px;transition:background .15s}
+.btn-launch:hover{background:var(--green-l)}
+.btn-clear{width:100%;padding:8px;background:transparent;color:var(--muted);border:1px solid var(--border);border-radius:8px;font-size:12.5px;cursor:pointer;font-family:'DM Sans',sans-serif;margin-top:6px}
+.btn-clear:hover{background:var(--bg)}
+.syncing-msg{font-size:11px;color:var(--green);text-align:center;margin-top:8px;min-height:16px}
+
+/* ── PAINEL VIEW ── */
+.panel-view{flex:1;overflow-y:auto;padding:20px;display:none}
+.panel-view::-webkit-scrollbar{width:4px}.panel-view::-webkit-scrollbar-thumb{background:#ccc;border-radius:3px}
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.ph-title{font-size:15px;font-weight:600}
+.ph-btns{display:flex;gap:8px}
+.pbtn{padding:6px 14px;border-radius:8px;border:none;font-size:12.5px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+.pg{background:var(--green);color:#fff}.pg:hover{background:var(--green-l)}
+.pw{background:#fff;color:var(--text);border:1px solid var(--border)}.pw:hover{background:var(--bg)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.card{background:#fff;border-radius:10px;padding:12px 14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card-lbl{font-size:10.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:3px}
+.card-val{font-size:20px;font-weight:600}
+.cv-b{color:var(--blue)}.cv-g{color:var(--green)}.cv-r{color:var(--red)}.cv-a{color:var(--amber)}
+.tbl-wrap{background:#fff;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{background:#f7f8fa;padding:9px 12px;text-align:left;font-size:10.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;border-bottom:1px solid var(--border);white-space:nowrap}
+.tbl td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}.tbl tr:hover td{background:#f9fafb}
+.badge{display:inline-block;padding:2px 9px;border-radius:10px;font-size:10.5px;font-weight:600}
+.bc{background:#e8f5ed;color:#1a7a3c}.bv{background:#fdecea;color:#c0392b}
+.bok{background:#e8f5e9;color:#2e7d32}.bpend{background:#fff8e1;color:#e65100}
+.mono{font-family:'DM Mono',monospace;color:#888;font-size:11px}
+.thumb{width:34px;height:34px;border-radius:6px;object-fit:cover;cursor:pointer;border:1px solid var(--border)}
+.empty{text-align:center;padding:40px;color:var(--muted)}.ei{font-size:36px;margin-bottom:10px}
+
+/* ── CONFIG VIEW ── */
+.config-view{flex:1;overflow-y:auto;padding:28px;display:none;max-width:560px}
+.cfg-title{font-size:16px;font-weight:600;margin-bottom:6px}
+.cfg-sub{font-size:13px;color:var(--muted);margin-bottom:22px;line-height:1.5}
+.cfg-section{background:#fff;border-radius:10px;padding:16px;border:1px solid var(--border);margin-bottom:14px}
+.cfg-section-title{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px}
+.cfg-field{margin-bottom:12px}
+.cfg-field label{font-size:12px;color:var(--text);display:block;margin-bottom:4px;font-weight:500}
+.cfg-field input{width:100%;font-size:13px;padding:8px 12px;border-radius:8px;border:1px solid var(--border);font-family:'DM Sans',sans-serif;color:var(--text);outline:none}
+.cfg-field input:focus{border-color:var(--green)}
+.cfg-field small{font-size:11px;color:var(--muted);margin-top:3px;display:block}
+.btn-save-cfg{padding:9px 24px;background:var(--green);color:#fff;border:none;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn-save-cfg:hover{background:var(--green-l)}
+.cfg-msg{font-size:12px;color:var(--green);margin-top:8px;min-height:18px}
+.cfg-steps{background:#f4f6f8;border-radius:8px;padding:12px 14px;font-size:12.5px;line-height:1.8;color:var(--text)}
+.cfg-steps strong{color:var(--green)}
+
+/* lightbox */
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.88);display:none;align-items:center;justify-content:center;z-index:999}
+.lb.on{display:flex}.lb img{max-width:92vw;max-height:92vh;border-radius:10px}
+.lb-x{position:fixed;top:16px;right:20px;color:#fff;font-size:32px;cursor:pointer;font-weight:200}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="t-logo">Val</div>
+  <div class="t-sub">Fazenda Chapéu · Assistente de NF</div>
+  <div class="t-user">
+    <div class="t-avatar" id="t-av">MV</div>
+    <div class="t-name-wrap">
+      <div class="t-name" id="t-nome">Milton Vilela</div>
+      <div class="t-online" id="t-sheets">● Google Sheets</div>
+    </div>
+    <button class="config-btn" onclick="go('config')">⚙ Configurar</button>
+  </div>
+</div>
+
+<div class="body">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="nav-section">Menu</div>
+    <div class="nav-item on" onclick="go('chat')" id="nav-chat">
+      <span class="nav-icon">💬</span> Chat com Val
+    </div>
+    <div class="nav-item" onclick="go('painel')" id="nav-painel">
+      <span class="nav-icon">📋</span> Painel de NFs
+      <span class="nav-badge" id="nav-count">0</span>
+    </div>
+    <div class="nav-section" style="margin-top:8px">Lançar</div>
+    <div class="nav-item" onclick="sq('Lançar NF de compra de gado')">
+      <span class="nav-icon">📥</span> NF Compra
+    </div>
+    <div class="nav-item" onclick="sq('Lançar NF de venda de gado')">
+      <span class="nav-icon">📤</span> NF Venda
+    </div>
+    <div class="nav-item" onclick="triggerPhoto()">
+      <span class="nav-icon">📷</span> Enviar foto NF
+    </div>
+    <div class="nav-section" style="margin-top:8px">Exportar</div>
+    <div class="nav-item" onclick="expCSV()">
+      <span class="nav-icon">⬇</span> Baixar CSV
+    </div>
+    <div class="nav-item" onclick="abrirSheets()">
+      <span class="nav-icon">📊</span> Abrir Planilha
+    </div>
+    <div class="sync-status">
+      <div class="sync-dot" id="sync-dot"></div>
+      <span id="sync-txt">Configurando...</span>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- CHAT VIEW -->
+    <div class="chat-view" id="v-chat">
+      <div class="chat-area">
+        <div class="msgs" id="msgs">
+          <div class="divider"><span>Hoje</span></div>
+          <div class="mrow v"><div class="bub v">
+            Olá! Sou a <strong>Val</strong> 🐄 da Fazenda Chapéu.<br><br>
+            📸 <strong>Envie foto da nota fiscal</strong> — leio tudo automaticamente.<br>
+            ✍️ Ou escreva: <em>"comprei 20 bois, João Silva, R$320/arroba, NF-042"</em><br><br>
+            Todas as notas são salvas automaticamente na planilha compartilhada!
+            <div class="btime">agora</div>
+          </div></div>
+        </div>
+        <div class="qr-wrap">
+          <button class="qr" onclick="sq('Lançar NF de compra')">+ NF Compra</button>
+          <button class="qr" onclick="sq('Lançar NF de venda')">+ NF Venda</button>
+          <button class="qr" onclick="triggerPhoto()">📷 Foto da NF</button>
+          <button class="qr" onclick="sq('Resumo de hoje')">Resumo</button>
+        </div>
+        <div class="input-wrap">
+          <button class="ibtn" onclick="triggerPhoto()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#667781" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </button>
+          <input type="file" id="file-inp" accept="image/*" onchange="onPhoto(event)">
+          <textarea class="txt-inp" id="msg-inp" placeholder="Escreva ou envie foto da NF..." rows="1"
+            onkeydown="onKey(event)" oninput="resize(this)"></textarea>
+          <button class="ibtn sbtn" onclick="send()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- FORM SIDE -->
+      <div class="form-side">
+        <div class="fs-title">Preencher manualmente</div>
+        <div class="field">
+          <label>Tipo de operação</label>
+          <select id="f-tipo" onchange="calcTotal()">
+            <option value="">Selecione...</option>
+            <option value="compra">Compra de gado</option>
+            <option value="venda">Venda de gado</option>
+          </select>
+        </div>
+        <div class="field"><label>Número da NF</label><input type="text" id="f-nf" placeholder="NF-0001"></div>
+        <div class="field"><label>Data</label><input type="date" id="f-data"></div>
+        <div class="field"><label>Fornecedor / Comprador</label><input type="text" id="f-parte" placeholder="Nome ou razão social"></div>
+        <div class="field">
+          <label>Categoria</label>
+          <select id="f-cat">
+            <option>Boi gordo</option><option>Vaca</option><option>Novilho</option>
+            <option>Bezerra</option><option>Touro</option><option>Misto</option>
+          </select>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Cabeças</label><input type="number" id="f-cab" value="10" min="1" oninput="calcTotal()"></div>
+          <div class="field"><label>Peso médio (kg)</label><input type="number" id="f-peso" value="450" oninput="calcTotal()"></div>
+        </div>
+        <div class="field"><label>R$ por arroba</label><input type="number" id="f-arr" value="320" oninput="calcTotal()"></div>
+        <div class="total-box">
+          <span class="total-lbl">Total estimado</span>
+          <span class="total-val" id="f-total">R$ 96.000</span>
+        </div>
+        <button class="btn-launch" onclick="lancarManual()">Lançar no Sheets ↗</button>
+        <button class="btn-clear" onclick="clearForm()">Limpar formulário</button>
+        <div class="syncing-msg" id="syncing-msg"></div>
+      </div>
+    </div>
+
+    <!-- PAINEL VIEW -->
+    <div class="panel-view" id="v-painel">
+      <div class="ph">
+        <div class="ph-title">Notas fiscais — Fazenda Chapéu</div>
+        <div class="ph-btns">
+          <button class="pbtn pw" onclick="loadSheets()">↻ Atualizar</button>
+          <button class="pbtn pw" onclick="expCSV()">⬇ CSV</button>
+          <button class="pbtn pg" onclick="abrirSheets()">📊 Abrir Planilha</button>
+        </div>
+      </div>
+      <div class="cards">
+        <div class="card"><div class="card-lbl">Total NFs</div><div class="card-val cv-b" id="s0">0</div></div>
+        <div class="card"><div class="card-lbl">Compras</div><div class="card-val cv-g" id="s1">R$ 0</div></div>
+        <div class="card"><div class="card-lbl">Vendas</div><div class="card-val cv-r" id="s2">R$ 0</div></div>
+        <div class="card"><div class="card-lbl">Saldo</div><div class="card-val cv-a" id="s3">R$ 0</div></div>
+      </div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr>
+            <th>#</th><th>Tipo</th><th>NF</th><th>Data</th><th>Parte</th>
+            <th>Categoria</th><th>Cabeças</th><th>R$/arroba</th><th>Total</th>
+            <th>Funcionário</th><th>Status</th>
+          </tr></thead>
+          <tbody id="nf-tb">
+            <tr><td colspan="11"><div class="empty"><div class="ei">📋</div><p>Nenhuma nota ainda.<br>Configure o Google Sheets na aba ⚙ Configurar.</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- CONFIG VIEW -->
+    <div class="config-view" id="v-config">
+      <div class="cfg-title">Configuração da Val</div>
+      <div class="cfg-sub">Configure uma vez — todos os computadores da fazenda compartilham as mesmas notas automaticamente.</div>
+
+      <div class="cfg-section">
+        <div class="cfg-section-title">Seu nome</div>
+        <div class="cfg-field">
+          <label>Como você quer aparecer nos lançamentos?</label>
+          <input type="text" id="cfg-nome" placeholder="Ex: Milton Vilela">
+        </div>
+      </div>
+
+      <div class="cfg-section">
+        <div class="cfg-section-title">Chave da IA (Claude / Anthropic)</div>
+        <div class="cfg-field">
+          <label>API Key da Anthropic</label>
+          <input type="password" id="cfg-claude" placeholder="sk-ant-...">
+          <small>Gere em <strong>console.anthropic.com/settings/keys</strong> → "Create Key"</small>
+        </div>
+      </div>
+
+      <div class="cfg-section">
+        <div class="cfg-section-title">Google Sheets (planilha compartilhada)</div>
+        <div class="cfg-steps">
+          <strong>Como configurar em 3 minutos:</strong><br>
+          1. Acesse <strong>script.google.com</strong> → "Novo projeto"<br>
+          2. Cole o código do arquivo <strong>google_script.js</strong> (baixe abaixo)<br>
+          3. Clique em "Implantar" → "Novo deploy" → tipo: "App da Web"<br>
+          4. Acesso: "Qualquer pessoa" → copie a URL gerada<br>
+          5. Cole a URL abaixo e salve
+        </div>
+        <div class="cfg-field" style="margin-top:12px">
+          <label>URL do Google Apps Script</label>
+          <input type="text" id="cfg-sheets" placeholder="https://script.google.com/macros/s/SEU_ID/exec">
+          <small>Todos os computadores da fazenda usam a mesma URL</small>
+        </div>
+        <button class="pbtn pw" style="margin-top:8px;font-size:12px" onclick="baixarScript()">⬇ Baixar google_script.js</button>
+      </div>
+
+      <button class="btn-save-cfg" onclick="saveConfig()">Salvar configuração</button>
+      <div class="cfg-msg" id="cfg-msg"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- LIGHTBOX -->
+<div class="lb" id="lb" onclick="closeLB()">
+  <span class="lb-x" onclick="closeLB()">×</span>
+  <img id="lb-img" src="" alt="NF">
+</div>
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────────────────────────
+const CFG_KEY = 'val_config';
+let cfg = JSON.parse(localStorage.getItem(CFG_KEY) || '{}');
+
+function saveConfig() {
+  cfg.nome    = document.getElementById('cfg-nome').value.trim() || 'Funcionário';
+  cfg.claude  = document.getElementById('cfg-claude').value.trim();
+  cfg.sheets  = document.getElementById('cfg-sheets').value.trim();
+  localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+  document.getElementById('cfg-msg').textContent = '✅ Configuração salva!';
+  document.getElementById('t-nome').textContent  = cfg.nome;
+  document.getElementById('t-av').textContent    = cfg.nome.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  setTimeout(()=>document.getElementById('cfg-msg').textContent='', 3000);
+  updateSyncStatus();
+  go('chat');
+}
+
+function loadConfig() {
+  if (cfg.nome)   { document.getElementById('cfg-nome').value   = cfg.nome;   document.getElementById('t-nome').textContent = cfg.nome; document.getElementById('t-av').textContent = cfg.nome.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(); }
+  if (cfg.claude) document.getElementById('cfg-claude').value   = cfg.claude;
+  if (cfg.sheets) document.getElementById('cfg-sheets').value   = cfg.sheets;
+  updateSyncStatus();
+}
+
+function updateSyncStatus() {
+  const dot = document.getElementById('sync-dot');
+  const txt = document.getElementById('sync-txt');
+  const ts  = document.getElementById('t-sheets');
+  if (cfg.sheets) {
+    dot.className = 'sync-dot ok';
+    txt.textContent = 'Sheets conectado';
+    ts.textContent  = '● Google Sheets';
+  } else {
+    dot.className = 'sync-dot err';
+    txt.textContent = 'Sheets não configurado';
+    ts.textContent  = '○ Sem planilha';
+  }
+}
+
+// ── ANTHROPIC ────────────────────────────────────────────────────────────────
+const SYS = `Você é a Val, assistente da Fazenda Chapéu (MT). Extrai dados de notas fiscais de compra e venda de gado.
+
+Ao receber imagem de NF ou texto com dados, retorne SOMENTE JSON:
+{
+  "resposta": "mensagem amigável",
+  "nota": {
+    "tipo": "compra" ou "venda",
+    "nf": "número ou null",
+    "parte": "fornecedor ou comprador",
+    "categoria": "boi gordo|vaca|novilho|bezerra|touro|misto",
+    "cabecas": número ou null,
+    "peso_medio": kg ou null,
+    "preco_arroba": R$ ou null,
+    "total": calculado ou null,
+    "data": "data da NF",
+    "completa": true ou false
+  },
+  "campos_faltando": []
+}
+Para conversa: { "resposta": "texto" }
+Calcule total = (cabeças × peso ÷ 15) × preco_arroba. Sem peso: 450kg boi, 380kg vaca, 350kg novilho.
+SOMENTE JSON sem markdown.`;
+
+let hist = [], busy = false;
+const tf = () => new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+function ab(html, who, raw=false) {
+  const m=document.getElementById('msgs'), row=document.createElement('div');
+  row.className='mrow '+(who==='u'?'u':'v');
+  const b=document.createElement('div'); b.className='bub '+(who==='u'?'u':'v');
+  b.innerHTML=(raw?html:esc(html).replace(/\n/g,'<br>'))+`<div class="btime">${tf()}</div>`;
+  row.appendChild(b); m.appendChild(row); m.scrollTop=m.scrollHeight;
+}
+
+function addPhotoBub(url) {
+  const m=document.getElementById('msgs'), row=document.createElement('div');
+  row.className='mrow u';
+  row.innerHTML=`<div class="photo-bub"><img src="${url}" onclick="openLB('${url}')"><div class="photo-cap">📷 Foto da nota — lendo com IA...<div class="btime">${tf()}</div></div></div>`;
+  m.appendChild(row); m.scrollTop=m.scrollHeight;
+}
+
+function showT() {
+  const m=document.getElementById('msgs'), row=document.createElement('div');
+  row.className='trow'; row.id='trow';
+  row.innerHTML=`<div class="tinner"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div>`;
+  m.appendChild(row); m.scrollTop=m.scrollHeight;
+  busy=true;
+}
+function rmT() { const r=document.getElementById('trow'); if(r)r.remove(); busy=false; }
+
+async function callVal(txt, b64=null, mime=null) {
+  if (!cfg.claude) { ab('⚙️ Configure a chave da IA em "Configurar" antes de usar o chat!','v'); return null; }
+  let content = b64
+    ? [{type:'image',source:{type:'base64',media_type:mime||'image/jpeg',data:b64}},{type:'text',text:txt||'Leia esta nota fiscal'}]
+    : txt;
+  hist.push({role:'user',content});
+  if(hist.length>20) hist=hist.slice(-20);
+  showT();
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','x-api-key':cfg.claude,'anthropic-version':'2023-06-01'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system:SYS,messages:hist})
+    });
+    const d = await r.json();
+    const raw = (d.content||[]).map(c=>c.text||'').join('');
+    hist.push({role:'assistant',content:raw}); rmT();
+    let p; try{p=JSON.parse(raw.replace(/```json|```/g,'').trim());}catch(e){ab(raw||'Não entendi, repita.','v');return null;}
+    let html = p.resposta ? esc(p.resposta).replace(/\n/g,'<br>') : '';
+    if (p.nota?.tipo) {
+      const n=p.nota, isV=n.tipo==='venda';
+      const tot=n.total||(n.cabecas&&n.preco_arroba?Math.round((n.cabecas*(n.peso_medio||450)/15)*n.preco_arroba):null);
+      html+=`<div class="nf-card ${isV?'v':''}">
+        <div class="nf-ct">${isV?'📤 VENDA':'📥 COMPRA'} ${n.completa?'✅':'⏳'}</div>
+        ${n.nf?`<div class="nf-r"><span class="nl">NF</span><span>${n.nf}</span></div>`:''}
+        ${n.parte?`<div class="nf-r"><span class="nl">${isV?'Comprador':'Fornecedor'}</span><span>${n.parte}</span></div>`:''}
+        ${n.categoria?`<div class="nf-r"><span class="nl">Categoria</span><span>${n.categoria}</span></div>`:''}
+        ${n.cabecas?`<div class="nf-r"><span class="nl">Cabeças</span><span>${n.cabecas}</span></div>`:''}
+        ${n.peso_medio?`<div class="nf-r"><span class="nl">Peso médio</span><span>${n.peso_medio} kg</span></div>`:''}
+        ${n.preco_arroba?`<div class="nf-r"><span class="nl">R$/arroba</span><span>R$ ${n.preco_arroba}</span></div>`:''}
+        ${n.data?`<div class="nf-r"><span class="nl">Data</span><span>${n.data}</span></div>`:''}
+        ${tot?`<div class="nf-r"><span class="nl">💵 Total</span><span>R$ ${tot.toLocaleString('pt-BR')}</span></div>`:''}
+      </div>`;
+    }
+    if(p.campos_faltando?.length) html+=`<div style="margin-top:6px;font-size:11px;color:var(--muted)">Ainda preciso: ${p.campos_faltando.join(', ')}</div>`;
+    ab(html,'v',true);
+    return p.nota||null;
+  } catch(e){ rmT(); ab('Erro de conexão. Verifique a chave da IA em Configurar.','v'); return null; }
+}
+
+// ── GOOGLE SHEETS ────────────────────────────────────────────────────────────
+let nfs = [];
+
+async function salvarSheets(nota) {
+  if (!cfg.sheets) return false;
+  const sm = document.getElementById('syncing-msg');
+  sm.textContent = '⏳ Salvando na planilha...';
+  try {
+    await fetch(cfg.sheets, {
+      method:'POST',
+      mode:'no-cors',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        acao:'salvar',
+        nota:{
+          ...nota,
+          funcionario: cfg.nome||'Funcionário',
+          timestamp: new Date().toLocaleString('pt-BR')
+        }
+      })
+    });
+    sm.textContent = '✅ Salvo na planilha!';
+    setTimeout(()=>sm.textContent='', 3000);
+    return true;
+  } catch(e) {
+    sm.textContent = '⚠️ Erro ao salvar no Sheets';
+    setTimeout(()=>sm.textContent='', 4000);
+    return false;
+  }
+}
+
+async function loadSheets() {
+  if (!cfg.sheets) { updateTable([]); return; }
+  try {
+    const r = await fetch(cfg.sheets+'?acao=listar');
+    const d = await r.json();
+    nfs = d.notas||[];
+    updateTable(nfs);
+  } catch(e) {
+    // fallback: mostra nfs locais
+    updateTable(nfs);
+  }
+}
+
+function updateTable(data) {
+  document.getElementById('nav-count').textContent = data.length;
+  document.getElementById('s0').textContent = data.length;
+  let c=0,v=0;
+  data.forEach(n=>{ if(n.tipo==='compra')c+=Number(n.total||0); else if(n.tipo==='venda')v+=Number(n.total||0); });
+  const sal=v-c;
+  document.getElementById('s1').textContent='R$ '+Math.round(c).toLocaleString('pt-BR');
+  document.getElementById('s2').textContent='R$ '+Math.round(v).toLocaleString('pt-BR');
+  document.getElementById('s3').textContent=(sal<0?'-':'')+'R$ '+Math.abs(Math.round(sal)).toLocaleString('pt-BR');
+  document.getElementById('s3').style.color=sal>=0?'var(--green)':'var(--red)';
+  const tb=document.getElementById('nf-tb');
+  if(!data.length){
+    tb.innerHTML=`<tr><td colspan="11"><div class="empty"><div class="ei">📋</div><p>Nenhuma nota lançada ainda.</p></div></td></tr>`;
+    return;
+  }
+  tb.innerHTML=data.map((n,i)=>`<tr>
+    <td class="mono">#${i+1}</td>
+    <td><span class="badge ${n.tipo==='compra'?'bc':'bv'}">${n.tipo||'?'}</span></td>
+    <td class="mono">${n.nf||'—'}</td>
+    <td class="mono">${n.data||'—'}</td>
+    <td style="font-weight:500">${n.parte||'—'}</td>
+    <td>${n.categoria||'—'}</td>
+    <td>${n.cabecas||'—'}</td>
+    <td>${n.preco_arroba?'R$ '+n.preco_arroba:'—'}</td>
+    <td style="font-weight:600">${n.total?'R$ '+Number(n.total).toLocaleString('pt-BR'):'—'}</td>
+    <td>${n.funcionario||'—'}</td>
+    <td><span class="badge ${n.status==='ok'?'bok':'bpend'}">${n.status==='ok'?'Completa':'Pendente'}</span></td>
+  </tr>`).join('');
+}
+
+// ── AÇÕES ────────────────────────────────────────────────────────────────────
+function triggerPhoto(){ document.getElementById('file-inp').click(); }
+
+async function onPhoto(e) {
+  const f=e.target.files[0]; if(!f) return;
+  const reader=new FileReader();
+  reader.onload=async ev=>{
+    const url=ev.target.result, b64=url.split(',')[1];
+    addPhotoBub(url);
+    const nota=await callVal('Leia esta nota fiscal e extraia todos os dados',b64,f.type||'image/jpeg');
+    if(nota?.tipo){ await salvarSheets({...nota, status: nota.completa?'ok':'pendente'}); nfs.push(nota); updateTable(nfs); }
+  };
+  reader.readAsDataURL(f); e.target.value='';
+}
+
+async function send() {
+  const inp=document.getElementById('msg-inp'), txt=inp.value.trim();
+  if(!txt||busy) return;
+  ab(txt,'u'); inp.value=''; inp.style.height='auto';
+  const nota=await callVal(txt);
+  if(nota?.tipo){ await salvarSheets({...nota, status:nota.completa?'ok':'pendente'}); nfs.push(nota); updateTable(nfs); }
+}
+
+async function sq(txt){ if(busy)return; ab(txt,'u'); const n=await callVal(txt); if(n?.tipo){await salvarSheets({...n,status:n.completa?'ok':'pendente'});nfs.push(n);updateTable(nfs);} }
+function onKey(e){ if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();} }
+function resize(el){ el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,100)+'px'; }
+
+function calcTotal() {
+  const cab=parseFloat(document.getElementById('f-cab').value)||0;
+  const peso=parseFloat(document.getElementById('f-peso').value)||450;
+  const arr=parseFloat(document.getElementById('f-arr').value)||0;
+  const tot=Math.round((cab*peso/15)*arr);
+  document.getElementById('f-total').textContent='R$ '+tot.toLocaleString('pt-BR');
+}
+
+async function lancarManual() {
+  const tipo=document.getElementById('f-tipo').value;
+  if(!tipo){alert('Selecione o tipo de operação!');return;}
+  const nota={
+    tipo, nf:document.getElementById('f-nf').value,
+    data:document.getElementById('f-data').value,
+    parte:document.getElementById('f-parte').value,
+    categoria:document.getElementById('f-cat').value,
+    cabecas:parseFloat(document.getElementById('f-cab').value)||null,
+    peso_medio:parseFloat(document.getElementById('f-peso').value)||null,
+    preco_arroba:parseFloat(document.getElementById('f-arr').value)||null,
+    total:Math.round((parseFloat(document.getElementById('f-cab').value)||0)*(parseFloat(document.getElementById('f-peso').value)||450)/15*(parseFloat(document.getElementById('f-arr').value)||0)),
+    completa:true, status:'ok'
+  };
+  await salvarSheets(nota);
+  nfs.push(nota); updateTable(nfs);
+  ab(`✅ NF de <strong>${tipo}</strong> lançada! ${nota.parte?'Fornecedor/Comprador: '+nota.parte:''} · Total: R$ ${nota.total.toLocaleString('pt-BR')}`,'v',true);
+}
+
+function clearForm(){
+  ['f-nf','f-parte'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-tipo').value='';
+  document.getElementById('f-cab').value=10;
+  document.getElementById('f-peso').value=450;
+  document.getElementById('f-arr').value=320;
+  calcTotal();
+}
+
+function abrirSheets() {
+  if(!cfg.sheets){alert('Configure a URL do Google Sheets primeiro em ⚙ Configurar.');return;}
+  window.open(cfg.sheets.replace('/exec',''), '_blank');
+}
+
+function expCSV() {
+  if(!nfs.length){alert('Nenhuma nota para exportar.');return;}
+  const h=['Tipo','NF','Data','Parte','Categoria','Cabeças','Peso Médio','R$/arroba','Total','Funcionário','Status'];
+  const rows=nfs.map(n=>[n.tipo,n.nf,n.data,n.parte,n.categoria,n.cabecas,n.peso_medio,n.preco_arroba,n.total,n.funcionario||cfg.nome,n.status]);
+  const csv=[h,...rows].map(r=>r.map(v=>'"'+(v||'').toString().replace(/"/g,'""')+'"').join(';')).join('\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'})); a.download='notas_fazenda_chapeu.csv'; a.click();
+}
+
+function baixarScript() {
+  const script = `// ══════════════════════════════════════════════════════
+// Val — Google Apps Script para Fazenda Chapéu
+// Cole este código em script.google.com → Novo projeto
+// Depois: Implantar → Novo deploy → App da Web
+// Acesso: Qualquer pessoa → Copie a URL e cole na Val
+// ══════════════════════════════════════════════════════
+
+const SHEET_NAME = 'Notas Fiscais';
+
+function doPost(e) {
+  try {
+    const data = JSON.parse(e.postData.contents);
+    if (data.acao === 'salvar') {
+      salvarNota(data.nota);
+      return ContentService.createTextOutput(JSON.stringify({ok:true})).setMimeType(ContentService.MimeType.JSON);
+    }
+  } catch(err) {
+    return ContentService.createTextOutput(JSON.stringify({erro:err.message})).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doGet(e) {
+  const acao = e.parameter.acao;
+  if (acao === 'listar') {
+    const notas = listarNotas();
+    return ContentService.createTextOutput(JSON.stringify({notas}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  return ContentService.createTextOutput('Val API OK').setMimeType(ContentService.MimeType.TEXT);
+}
+
+function salvarNota(nota) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_NAME);
+    sheet.appendRow(['Tipo','NF','Data','Fornecedor/Comprador','Categoria','Cabeças','Peso Médio (kg)','R$/arroba','Total (R$)','Funcionário','Status','Timestamp']);
+    sheet.getRange(1,1,1,12).setFontWeight('bold').setBackground('#1a7a3c').setFontColor('#ffffff');
+  }
+  sheet.appendRow([
+    nota.tipo||'', nota.nf||'', nota.data||'',
+    nota.parte||'', nota.categoria||'',
+    nota.cabecas||'', nota.peso_medio||'',
+    nota.preco_arroba||'', nota.total||'',
+    nota.funcionario||'', nota.status||'pendente',
+    nota.timestamp||new Date().toLocaleString('pt-BR')
+  ]);
+}
+
+function listarNotas() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) return [];
+  const rows = sheet.getDataRange().getValues();
+  if (rows.length <= 1) return [];
+  const headers = ['tipo','nf','data','parte','categoria','cabecas','peso_medio','preco_arroba','total','funcionario','status','timestamp'];
+  return rows.slice(1).map(row => {
+    const obj = {};
+    headers.forEach((h,i) => obj[h] = row[i]);
+    return obj;
+  });
+}`;
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([script],{type:'text/javascript'})); a.download='google_script.js'; a.click();
+}
+
+// ── NAVEGAÇÃO ────────────────────────────────────────────────────────────────
+function go(tab) {
+  document.getElementById('v-chat').style.display   = tab==='chat'   ? 'flex'  : 'none';
+  document.getElementById('v-painel').style.display = tab==='painel' ? 'flex'  : 'none';
+  document.getElementById('v-config').style.display = tab==='config' ? 'flex'  : 'none';
+  ['chat','painel'].forEach(id=>{
+    const el=document.getElementById('nav-'+id);
+    if(el) el.classList.toggle('on', id===tab);
+  });
+  if(tab==='painel') loadSheets();
+}
+
+function openLB(url){ document.getElementById('lb-img').src=url; document.getElementById('lb').classList.add('on'); }
+function closeLB(){ document.getElementById('lb').classList.remove('on'); }
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('f-data').value = today;
+calcTotal();
+loadConfig();
+go('chat');
+if(!cfg.claude || !cfg.nome) {
+  setTimeout(()=>{
+    ab('👋 Bem-vindo! Antes de começar, configure seu <strong>nome</strong> e a <strong>chave da IA</strong> clicando em <strong>⚙ Configurar</strong> no topo.','v',true);
+  }, 800);
+}
+</script>
+</body>
+</html>
